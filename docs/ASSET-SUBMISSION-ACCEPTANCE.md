@@ -12,7 +12,9 @@ to the shared services. The moderation queue showed the version as submitted,
 private and storage verified, and its preview rendered. The maintainer subsequently
 published it. The hosted catalog returned the version and its thumbnail and display
 routes returned WebP; see [delivery evidence](adr/0023-derived-image-delivery.md).
-This observation does not establish distribution rights, cover revision or retry
+The downloaded hosted original matched the supplied JPEG by SHA-256. A conditional
+thumbnail request using its ETag returned HTTP 304. This observation does not
+establish distribution rights, cover revision or retry
 behavior, verify contributor/moderator role boundaries against real accounts, or
 complete the independent database and checksum checks listed below.
 

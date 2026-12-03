@@ -190,6 +190,17 @@
   border-color: var(--accent);
   color: var(--palette-fff);
 }
+.is-admin .moderation-form {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--form-field-gap);
+}
+.is-admin .moderation-form .disclosure-content {
+  padding: var(--space-16);
+}
+.is-admin .moderation-queue button span {
+  font-size: var(--size-12);
+}
 
 .is-admin .button:not(.secondary) {
   background: var(--palette-6651d4);
