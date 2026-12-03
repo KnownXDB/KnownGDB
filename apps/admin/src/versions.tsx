@@ -1,6 +1,7 @@
 import { runReviewWorkflow, type ReviewAction } from "./review-workflow";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AssetFile } from "@knowngdb/ui/asset-file";
+import { Disclosure } from "@knowngdb/ui/controls";
 import type {
   AdminRole,
   VersionPage,
@@ -154,7 +155,7 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
     );
     if (!action) return;
     if (!suppliedReason && (role !== "super_admin" || action === "reject")) {
-      setMessage("Enter a reason for this review action.");
+      setMessage("Open the review note and enter a reason for this action.");
       return;
     }
     const reason =
@@ -341,31 +342,10 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                     {!version.published &&
                     ["submitted", "in_review"].includes(version.moderation) ? (
                       <form
-                        className="publication-form"
+                        className="publication-form moderation-form"
                         onSubmit={(event) => void reviewVersion(event, version)}
                       >
-                        <label>
-                          Review reason{" "}
-                          {role === "super_admin"
-                            ? "(optional for approval)"
-                            : ""}
-                          <textarea
-                            name="reason"
-                            maxLength={2000}
-                            disabled={Boolean(pending)}
-                          />
-                        </label>
                         <div className="review-actions">
-                          <button
-                            value="approve"
-                            disabled={
-                              Boolean(pending) ||
-                              loading ||
-                              !version.storageVerified
-                            }
-                          >
-                            Approve and keep private
-                          </button>
                           {role === "super_admin" &&
                           version.storageVerified &&
                           version.rightsVerified &&
@@ -381,6 +361,18 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                             </button>
                           ) : null}
                           <button
+                            className="secondary"
+                            value="approve"
+                            disabled={
+                              Boolean(pending) ||
+                              loading ||
+                              !version.storageVerified
+                            }
+                          >
+                            Approve and keep private
+                          </button>
+                          <button
+                            className="secondary"
                             value="reject"
                             disabled={Boolean(pending) || loading}
                           >
@@ -388,6 +380,7 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                           </button>
                           {version.moderation === "submitted" ? (
                             <button
+                              className="secondary"
                               value="review"
                               disabled={Boolean(pending) || loading}
                             >
@@ -395,6 +388,22 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                             </button>
                           ) : null}
                         </div>
+                        <Disclosure
+                          title={
+                            role === "super_admin"
+                              ? "Review note (required for rejection)"
+                              : "Review note (required)"
+                          }
+                        >
+                          <label>
+                            Review reason
+                            <textarea
+                              name="reason"
+                              maxLength={2000}
+                              disabled={Boolean(pending)}
+                            />
+                          </label>
+                        </Disclosure>
                       </form>
                     ) : null}
                     {role === "super_admin" &&
