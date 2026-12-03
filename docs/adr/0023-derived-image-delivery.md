@@ -1,6 +1,6 @@
 # ADR 0023: Bounded derived image delivery
 
-Date: 2026-11-17. Status: implemented locally; hosted acceptance pending.
+Date: 2026-11-17. Status: implemented locally; hosted acceptance partially verified.
 
 ## Decision
 
@@ -35,11 +35,17 @@ Originals retain their existing no-store behavior. This does not provide CDN edg
 caching, protect bytes already saved by a recipient, or eliminate database latency.
 
 The Netlify bundle keeps the native image processor external. Cross-platform npm
-installation requires optional platform dependencies. A hosted build and the
-native module in the deployed function still require independent acceptance.
+installation requires optional platform dependencies. The hosted image check below
+exercised the deployed native module for one JPEG; wider acceptance remains pending.
 
 ## Validation
 
 Local tests cover dimensions, format, cache hits, conditional responses, withdrawal,
 admin authentication and unchanged original delivery. Local browser verification
 must distinguish warm in-process results from cold starts and shared-cache behavior.
+
+On 2026-12-03, a published capsule returned HTTP 200 from the hosted thumbnail
+and display routes. Both returned WebP, an ETag and a private five-minute cache
+policy. The responses were 32,106 and 105,926 bytes respectively; the submitted
+JPEG was 248,023 bytes. This confirms delivery for that image, not hosted cache
+invalidation, withdrawal behavior or every supported image format.
