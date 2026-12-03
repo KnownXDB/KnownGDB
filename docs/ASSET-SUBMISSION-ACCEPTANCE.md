@@ -13,7 +13,11 @@ private and storage verified, and its preview rendered. The maintainer subsequen
 published it. The hosted catalog returned the version and its thumbnail and display
 routes returned WebP; see [delivery evidence](adr/0023-derived-image-delivery.md).
 The downloaded hosted original matched the supplied JPEG by SHA-256. A conditional
-thumbnail request using its ETag returned HTTP 304. This observation does not
+thumbnail request using its ETag returned HTTP 304. A subsequent read-only database
+check confirmed the expected game, revision 1, the same checksum, verified storage,
+approved and published states, source and rights references, and one matching upload
+reservation with the same uploader and object key. The version has submission,
+review and publication events with actors and reasons. This observation does not
 establish distribution rights, cover revision or retry
 behavior, verify contributor/moderator role boundaries against real accounts, or
 complete the independent database and checksum checks listed below.
