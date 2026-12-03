@@ -1,10 +1,20 @@
 # Image submission acceptance
 
 The implementation is integrated in develop and its additive migration is applied
-on the hosted database. Real upload acceptance remains pending. Configure the
+on the hosted database. Real upload acceptance is partially verified. Configure the
 separate runtime credentials and use only a maintainer-authorized original for
 shared-service checks. Missing configuration returns an unavailable state and
 must not be bypassed.
+
+On 2026-12-03 the maintainer supplied a capsule for an existing published game.
+An authenticated administrator submitted it through the local interface connected
+to the shared services. The moderation queue showed the version as submitted,
+private and storage verified, and its preview rendered. The maintainer subsequently
+published it. The hosted catalog returned the version and its thumbnail and display
+routes returned WebP; see [delivery evidence](adr/0023-derived-image-delivery.md).
+This observation does not establish distribution rights, cover revision or retry
+behavior, verify contributor/moderator role boundaries against real accounts, or
+complete the independent database and checksum checks listed below.
 
 ## Preparation
 

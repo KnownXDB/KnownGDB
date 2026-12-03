@@ -82,8 +82,12 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
   ) {
     event.preventDefault();
     const form = event.currentTarget;
-    const reason = String(new FormData(form).get("reason") ?? "").trim();
-    if (!reason || pending) return;
+    const reason =
+      String(new FormData(form).get("reason") ?? "").trim() ||
+      (version.published
+        ? "Made private by administrator"
+        : "Published by administrator");
+    if (pending) return;
     setPending(version.id);
     setMessage("");
     try {
@@ -142,11 +146,22 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
     event.preventDefault();
     if (pending) return;
     const form = event.currentTarget;
-    const reason = String(new FormData(form).get("reason") ?? "").trim();
+    const suppliedReason = String(
+      new FormData(form).get("reason") ?? "",
+    ).trim();
     const action = (event.nativeEvent as SubmitEvent).submitter?.getAttribute(
       "value",
     );
-    if (!reason || !action) return;
+    if (!action) return;
+    if (!suppliedReason && (role !== "super_admin" || action === "reject")) {
+      setMessage("Enter a reason for this review action.");
+      return;
+    }
+    const reason =
+      suppliedReason ||
+      (action === "review"
+        ? "Review started by administrator"
+        : "Approved by administrator");
     setPending(version.id);
     setMessage("");
     let approved = version.moderation === "approved";
@@ -330,10 +345,12 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                         onSubmit={(event) => void reviewVersion(event, version)}
                       >
                         <label>
-                          Review reason
+                          Review reason{" "}
+                          {role === "super_admin"
+                            ? "(optional for approval)"
+                            : ""}
                           <textarea
                             name="reason"
-                            required
                             maxLength={2000}
                             disabled={Boolean(pending)}
                           />
@@ -389,12 +406,11 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                         }
                       >
                         <label htmlFor={`reason-${version.id}`}>
-                          Reason for{" "}
+                          Optional note for{" "}
                           {version.published ? "making private" : "publication"}
                           <textarea
                             id={`reason-${version.id}`}
                             name="reason"
-                            required
                             maxLength={2000}
                             rows={2}
                             disabled={Boolean(pending)}

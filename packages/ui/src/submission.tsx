@@ -287,24 +287,26 @@ export function AssetSubmission({
             onSubmit={(e) => void submit(e)}
           >
             <fieldset disabled={busy || !ready || Boolean(pending.current)}>
-              <label>
-                Version history
-                <Select
-                  aria-label="Version history"
-                  value={collection}
-                  onChange={(e) => setCollection(e.target.value)}
-                >
-                  <option value="">New asset</option>
-                  {collections.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {games.find((g) => g.id === c.game_id)?.title ??
-                        "Catalog game"}{" "}
-                      · {c.role.replaceAll("_", " ")} ·{" "}
-                      {new Date(c.created_at).toLocaleDateString()}
-                    </option>
-                  ))}
-                </Select>
-              </label>
+              <Disclosure title="Submit a new revision (optional)">
+                <label>
+                  Version history
+                  <Select
+                    aria-label="Version history"
+                    value={collection}
+                    onChange={(e) => setCollection(e.target.value)}
+                  >
+                    <option value="">New asset</option>
+                    {collections.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {games.find((g) => g.id === c.game_id)?.title ??
+                          "Catalog game"}{" "}
+                        · {c.role.replaceAll("_", " ")} ·{" "}
+                        {new Date(c.created_at).toLocaleDateString()}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+              </Disclosure>
               {!selected ? (
                 <>
                   <label>

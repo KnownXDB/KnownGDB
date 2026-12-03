@@ -177,6 +177,20 @@
   color: var(--palette-e1d8f2);
 }
 
+.is-admin .moderation-queue button {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--palette-f4f5fb);
+}
+.is-admin .moderation-queue button:hover {
+  background: var(--palette-29243d);
+}
+.is-admin .moderation-queue button[aria-current="true"] {
+  background: var(--palette-483769);
+  border-color: var(--accent);
+  color: var(--palette-fff);
+}
+
 .is-admin .button:not(.secondary) {
   background: var(--palette-6651d4);
   color: var(--palette-fff);
