@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 import { hashApiKey } from "./api-keys.ts";
@@ -55,9 +56,16 @@ export async function integrationMetadataRevision(
       );
     const body = await readJsonObject(request, metadataBodyLimit);
     if (body instanceof Response) return body;
+    const keys = Object.keys(body).sort().join(",");
+    const staged =
+      keys ===
+      "clientId,confidence,expectedRevisionId,gameId,reason,source,transferId";
     if (
-      Object.keys(body).sort().join(",") !==
-        "clientId,confidence,data,expectedRevisionId,gameId,reason,source" ||
+      (!staged &&
+        keys !==
+          "clientId,confidence,data,expectedRevisionId,gameId,reason,source") ||
+      (staged &&
+        (typeof body.transferId !== "string" || !uuid.test(body.transferId))) ||
       typeof body.clientId !== "string" ||
       !uuid.test(body.clientId) ||
       typeof body.gameId !== "string" ||
@@ -87,10 +95,55 @@ export async function integrationMetadataRevision(
         1e-8
     )
       return reply({ error: "Invalid revision request." }, 400);
+    let input = body.data;
+    if (staged) {
+      const transfer = await client.rpc("integration_read_metadata_transfer", {
+        p_hash: hashApiKey(key),
+        p_transfer: body.transferId,
+      });
+      if (transfer.error)
+        return reply({ error: "Transfer verification unavailable." }, 503);
+      if (transfer.data?.status === "denied")
+        return reply(
+          {
+            error:
+              "Integration credential invalid or missing transfer permission.",
+          },
+          401,
+        );
+      if (transfer.data?.status === "unavailable")
+        return reply(
+          { error: "Completed transfer unavailable or expired." },
+          409,
+        );
+      const value = transfer.data;
+      if (
+        value?.status !== "complete" ||
+        typeof value.content !== "string" ||
+        !value.content.isWellFormed() ||
+        !Number.isSafeInteger(value.byteLength) ||
+        value.byteLength < 0 ||
+        value.byteLength > 67108864 ||
+        typeof value.sha256 !== "string" ||
+        !/^[0-9a-f]{64}$/.test(value.sha256) ||
+        Buffer.byteLength(value.content, "utf8") !== value.byteLength ||
+        createHash("sha256").update(value.content, "utf8").digest("hex") !==
+          value.sha256
+      )
+        return reply({ error: "Transfer integrity verification failed." }, 503);
+      try {
+        input = JSON.parse(value.content);
+      } catch {
+        return reply(
+          { error: "Transfer does not contain a metadata document." },
+          400,
+        );
+      }
+    }
     let data;
     try {
-      data = validateMetadata(body.data);
-      if (!isDeepStrictEqual(data, body.data)) throw Error();
+      data = validateMetadata(input);
+      if (!isDeepStrictEqual(data, input)) throw Error();
     } catch {
       return reply(
         { error: "Invalid or noncanonical metadata; no values were changed." },
