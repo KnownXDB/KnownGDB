@@ -1,3 +1,4 @@
+import { integrationGameDraft } from "./integration-game-draft.ts";
 import { textTransferRequest } from "./text-transfer.ts";
 import { termIdentityRequest } from "./term-identities.ts";
 import { previewIntake } from "./intake-preview.ts";
@@ -144,6 +145,8 @@ async function routeRequest(
     return integrationCredentials(request, env);
   if (url.pathname === "/api/v1/integrations/text-transfer")
     return textTransferRequest(request, env);
+  if (url.pathname === "/api/v1/integrations/games/drafts")
+    return integrationGameDraft(request, env);
   if (url.pathname === "/api/v1/integrations/intake/preview")
     return previewIntake(request, env);
   if (url.pathname === "/api/v1/integrations/identities/resolve")

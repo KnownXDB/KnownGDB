@@ -73,7 +73,7 @@ const migrationFiles = fs
   .readdirSync("supabase/migrations")
   .filter((name) => name.endsWith(".sql"))
   .sort();
-assert.equal(migrationFiles.length, 37);
+assert.equal(migrationFiles.length, 38);
 const sql = migrationFiles.map((file) =>
   fs.readFileSync(path.join("supabase/migrations", file), "utf8"),
 );
@@ -119,7 +119,7 @@ try {
   const tables = await fresh.query(
     "select relname,relrowsecurity from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='catalog' and c.relkind='r'",
   );
-  assert.equal(tables.rows.length, 32);
+  assert.equal(tables.rows.length, 33);
   assert.ok(tables.rows.every((row) => row.relrowsecurity));
   for (const role of ["anon", "authenticated"]) {
     assert.equal(
@@ -147,6 +147,59 @@ try {
     seedUser +
       "update catalog.admin_members set role='super_admin'; insert into catalog.games default values;",
   );
+  const race = await database("integration_race");
+  await apply(race);
+  await race.query(
+    seedUser + "update catalog.admin_members set role='super_admin';",
+  );
+  await race.query(`insert into catalog.integration_credentials(name,key_hash,prefix,scope,created_by) values
+    ('Race A',repeat('a',64),'kgsvc_abc1234','catalog:write','00000000-0000-4000-8000-000000000001'),
+    ('Race B',repeat('b',64),'kgsvc_abc1234','catalog:write','00000000-0000-4000-8000-000000000001')`);
+  const racePeer = postgres.getPgClient("integration_race", "127.0.0.1");
+  await racePeer.connect();
+  clients.push(racePeer);
+  await race.query("set role service_role");
+  await racePeer.query("set role service_role");
+  const raceData = {
+    title: "Race fixture",
+    language: "en",
+    source: "https://example.invalid/42",
+    sourceKind: "official_api",
+    itemType: "game",
+    identity: {
+      provider: "example",
+      namespace: "example.game_id",
+      kind: "game_id",
+      value: "42",
+    },
+  };
+  const raceQuery =
+    "select public.integration_create_game_draft($1,$2,$3::jsonb) as result";
+  const outcomes = await Promise.allSettled([
+    race.query(raceQuery, [
+      "a".repeat(64),
+      "00000000-0000-4000-8000-000000000081",
+      JSON.stringify(raceData),
+    ]),
+    racePeer.query(raceQuery, [
+      "b".repeat(64),
+      "00000000-0000-4000-8000-000000000082",
+      JSON.stringify(raceData),
+    ]),
+  ]);
+  assert.equal(
+    outcomes.filter((result) => result.status === "fulfilled").length,
+    1,
+  );
+  const rejected = outcomes.find((result) => result.status === "rejected");
+  assert.equal(rejected.reason.code, "23505");
+  assert.equal(
+    (await race.query("select count(*)::int as n from catalog.games")).rows[0]
+      .n,
+    1,
+  );
+  await race.query("reset role");
+  await racePeer.query("reset role");
   await fresh.query("begin");
   try {
     await fresh.query(
@@ -159,6 +212,14 @@ try {
   try {
     await fresh.query(
       fs.readFileSync("supabase/tests/integration-credentials.sql", "utf8"),
+    );
+  } finally {
+    await fresh.query("rollback");
+  }
+  await fresh.query("begin");
+  try {
+    await fresh.query(
+      fs.readFileSync("supabase/tests/integration-game-drafts.sql", "utf8"),
     );
   } finally {
     await fresh.query("rollback");
@@ -647,7 +708,7 @@ try {
     (error) => error.code === "P0001",
   );
   console.log(
-    `PASS: ${migrationFiles.length} migrations on disposable PostgreSQL 17; empty/existing/ambiguous admin guards, 26 RLS tables, denied browser roles, transactional import/publication/metadata, API keys and store-observation SQL.`,
+    `PASS: ${migrationFiles.length} migrations on disposable PostgreSQL 17; empty/existing/ambiguous admin guards, 33 RLS tables, denied browser roles, transactional import/publication/metadata, API keys and store-observation SQL.`,
   );
   console.log(
     "Auth tables are a minimal SQL contract fixture; this is not a full Supabase Auth/API stack test.",
