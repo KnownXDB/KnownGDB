@@ -301,6 +301,13 @@
   --sys-layout-content-max: var(--size-1440);
   --sys-layout-card-min: var(--size-170);
   --sys-layout-artwork-card-min: var(--size-195);
+  --sys-layout-artwork-wide-min: var(--size-360);
+  --sys-layout-artwork-wide-mobile: var(--size-260);
+  --sys-artwork-ratio-capsule: 2 / 3;
+  --sys-artwork-ratio-hero: 96 / 31;
+  --sys-artwork-ratio-header: 92 / 43;
+  --sys-artwork-ratio-logo: 2 / 1;
+  --sys-artwork-ratio-icon: 1 / 1;
   --sys-virtual-gap: var(--space-16);
   --sys-virtual-catalog-gap: var(--space-20);
   --sys-virtual-artwork-gap: var(--space-18);
