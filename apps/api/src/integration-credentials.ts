@@ -48,15 +48,18 @@ export async function integrationCredentials(
             (!Array.isArray(body.scopes) ||
               body.scope !== undefined ||
               body.scopes.length < 1 ||
-              body.scopes.length > 2 ||
+              body.scopes.length > 3 ||
               new Set(body.scopes).size !== body.scopes.length ||
               body.scopes.some(
                 (scope) =>
-                  scope !== "identity:resolve" && scope !== "intake:text",
+                  scope !== "identity:resolve" &&
+                  scope !== "intake:text" &&
+                  scope !== "catalog:write",
               ))) ||
           (body.scope !== undefined &&
             body.scope !== "identity:resolve" &&
-            body.scope !== "intake:text") ||
+            body.scope !== "intake:text" &&
+            body.scope !== "catalog:write") ||
           typeof body.name !== "string" ||
           !body.name.trim() ||
           body.name.length > 80 ||
@@ -82,6 +85,25 @@ export async function integrationCredentials(
     const scopes = Array.isArray(body.scopes)
       ? body.scopes
       : [body.scope ?? "identity:resolve"];
+    if (creating && scopes.includes("catalog:write")) {
+      const created = await client.rpc("create_catalog_scoped_credential", {
+        p_actor: access.actor,
+        p_session: access.sessionId,
+        p_name: body.name,
+        p_hash: hashApiKey(key!),
+        p_prefix: key!.slice(0, 13),
+        p_expires: body.expiresAt,
+        p_reason: body.reason,
+        p_identity: scopes.includes("identity:resolve"),
+        p_text: scopes.includes("intake:text"),
+      });
+      if (created.error)
+        return reply(
+          { error: "Credential operation unavailable." },
+          created.error.code === "22023" ? 400 : 503,
+        );
+      return reply({ ...created.data, key }, 201);
+    }
     if (creating && (scopes.length === 2 || scopes[0] === "intake:text")) {
       const created = await client.rpc(
         scopes.length === 2

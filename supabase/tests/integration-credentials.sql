@@ -39,3 +39,33 @@ do $$ begin
   begin perform public.consume_integration_credential(repeat('a',64),'identity:resolve'); raise exception 'Anonymous execution allowed'; exception when insufficient_privilege then null; end;
 end $$;
 reset role;
+set local role service_role;
+do $$
+declare actor uuid:='00000000-0000-4000-8000-000000000001'; session uuid:='00000000-0000-4000-8000-000000000051'; result jsonb; credential uuid;
+begin
+  assert public.consume_integration_credential(repeat('c',64),'catalog:write')='denied';
+  result:=public.create_catalog_scoped_credential(actor,session,'Catalog fixture',repeat('d',64),'kgsvc_abc1234',null,'Test',true,true);
+  credential:=(result->>'id')::uuid;
+  assert result->>'scope'='identity:resolve+intake:text+catalog:write';
+  assert public.consume_integration_credential(repeat('d',64),'catalog:write')='allowed';
+  assert public.consume_integration_credential(repeat('d',64),'identity:resolve')='allowed';
+  assert public.consume_integration_credential(repeat('d',64),'intake:text')='allowed';
+  assert public.consume_integration_credential(repeat('d',64),'assets:write')='denied';
+  result:=public.stage_text_transfer(repeat('d',64),'create',null,'00000000-0000-4000-8000-000000000099',0,encode(sha256(''::bytea),'hex'),null,null,null);
+  assert result->>'status'='pending';
+  perform public.stage_text_transfer(repeat('d',64),'delete',(result->>'id')::uuid,null,null,null,null,null,null);
+  update catalog.integration_credentials set revoked_at=now() where id=credential;
+  assert public.consume_integration_credential(repeat('d',64),'catalog:write')='denied';
+  update catalog.admin_members set role='moderator' where user_id=actor;
+  begin
+    perform public.create_catalog_scoped_credential(actor,session,'Denied',repeat('e',64),'kgsvc_abc1234',null,'Test',true,true);
+    raise exception 'Moderator created catalog credential';
+  exception when insufficient_privilege then null; end;
+  update catalog.admin_members set role='super_admin' where user_id=actor;
+end $$;
+reset role;
+set local role anon;
+do $$ begin
+  begin perform public.create_catalog_scoped_credential(null,null,'Denied',repeat('e',64),'kgsvc_abc1234',null,'Test',true,true); raise exception 'Anonymous execution allowed'; exception when insufficient_privilege then null; end;
+end $$;
+reset role;

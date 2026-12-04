@@ -45,3 +45,8 @@ Identity resolution reads all candidate sets in one RPC with a separate
 batch for distinct matched games with proposals. Correlation and differences
 remain per input item. Including the credential check, a preview requires at
 most three API-to-database round trips.
+
+A credential may explicitly include `catalog:write` alongside existing scopes.
+This permission has no write endpoint yet and does not alter existing credentials.
+Credential issuance requires a Super Admin, and revocation and the shared quota
+continue to apply. This foundation does not enable catalog publication.

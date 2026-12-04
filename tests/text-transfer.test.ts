@@ -103,7 +103,8 @@ test("text transfer credentials require explicit scope and return a secret only 
     if (path.endsWith("/admin_check")) return res.end("true");
     if (
       path.endsWith("/create_text_transfer_credential") ||
-      path.endsWith("/create_multi_scope_credential")
+      path.endsWith("/create_multi_scope_credential") ||
+      path.endsWith("/create_catalog_scoped_credential")
     ) {
       scopeCall = path;
       let raw = "";
@@ -176,6 +177,27 @@ test("text transfer credentials require explicit scope and return a secret only 
     );
     assert.equal(combined.status, 201);
     assert.ok(scopeCall.endsWith("/create_multi_scope_credential"));
+    const catalog = await handleRequest(
+      new Request("http://localhost/api/v1/admin/integration-credentials", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Origin: "http://localhost",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: "Catalog",
+          scopes: ["identity:resolve", "intake:text", "catalog:write"],
+          expiresAt: null,
+          reason: "Fixture",
+        }),
+      }),
+      env,
+    );
+    assert.equal(catalog.status, 201);
+    assert.ok(scopeCall.endsWith("/create_catalog_scoped_credential"));
+    assert.equal(payload.p_identity, true);
+    assert.equal(payload.p_text, true);
     for (const scopes of [
       [],
       ["identity:resolve", "identity:resolve"],

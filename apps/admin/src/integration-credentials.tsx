@@ -149,6 +149,10 @@ export function IntegrationCredentials() {
                 <input type="checkbox" name="scopes" value="intake:text" />{" "}
                 Stage text transfers
               </label>
+              <label>
+                <input type="checkbox" name="scopes" value="catalog:write" />{" "}
+                Submit catalog changes (API support pending)
+              </label>
             </fieldset>
             <label>
               Expiration
