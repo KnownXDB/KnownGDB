@@ -116,7 +116,8 @@ export const PublishedVersions = memo(function PublishedVersions({
   const groups = [
     { id: "all", label: "All artwork", roles: [] },
     { id: "capsule", label: "Capsules", roles: ["capsule"] },
-    { id: "hero", label: "Heroes", roles: ["hero", "header"] },
+    { id: "hero", label: "Heroes", roles: ["hero"] },
+    { id: "header", label: "Headers", roles: ["header"] },
     { id: "logo", label: "Logos", roles: ["logo"] },
     { id: "icon", label: "Icons", roles: ["icon"] },
     { id: "client_icon", label: "Client icons", roles: ["client_icon"] },
@@ -222,12 +223,12 @@ export const PublishedVersions = memo(function PublishedVersions({
         className="artwork-gallery"
         layout="grid"
         minItemWidthToken={
-          category === "hero"
+          category === "hero" || category === "header"
             ? "--sys-layout-artwork-wide-min"
             : "--sys-layout-artwork-card-min"
         }
         mobileMinItemWidthToken={
-          category === "hero"
+          category === "hero" || category === "header"
             ? "--sys-layout-artwork-wide-mobile"
             : "--sys-layout-artwork-card-min"
         }
