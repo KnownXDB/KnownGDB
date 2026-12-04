@@ -38,6 +38,12 @@
 .is-admin label {
   color: var(--palette-d5daea);
 }
+.is-admin .classification-options label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+}
 .is-admin input:not([type="checkbox"]),
 .is-admin textarea,
 .is-admin .custom-select-trigger,
