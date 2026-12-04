@@ -148,6 +148,33 @@ async function fixture() {
     },
   };
 }
+test("metadata preserves optional localized storyline without normalizing text", () => {
+  const source = data();
+  const story = "  línea 😀\n".repeat(5000);
+  const withStory = {
+    ...source,
+    localizations: source.localizations.map((entry) => ({
+      ...entry,
+      storyline: story,
+    })),
+  };
+  assert.deepEqual(validateMetadata(withStory), withStory);
+  const withNull = {
+    ...source,
+    localizations: source.localizations.map((entry) => ({
+      ...entry,
+      storyline: null,
+    })),
+  };
+  assert.deepEqual(validateMetadata(withNull), withNull);
+  assert.deepEqual(validateMetadata(source), source);
+  assert.throws(() =>
+    validateMetadata({
+      ...source,
+      localizations: [{ ...source.localizations[0], storyline: 42 }],
+    }),
+  );
+});
 test("metadata validates partial dates, tri-state languages, scopes, aliases and bounded normalized collections", () => {
   assert.deepEqual(validateMetadata(data()), data());
   for (const date of ["", "2026", "2026-02", "2024-02-29"])

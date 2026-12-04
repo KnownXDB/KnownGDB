@@ -21,7 +21,9 @@ begin
     'credits',jsonb_build_array(jsonb_build_object('organizationId',org,'role','developer','releaseId',null,'region',null),jsonb_build_object('organizationId',publisher,'role','publisher','releaseId','00000000-0000-4000-8000-000000000034','region','US')),
     'languages','[{"language":"en","releaseId":null,"interface":true,"subtitles":null,"audio":false}]'::jsonb,
     'classifications',jsonb_build_array(genre));
+  payload:=jsonb_set(payload,'{localizations,0,storyline}',to_jsonb('  '||repeat('T',25000)||E'\n  '));
   first:=public.save_game_metadata(moderator,mod_session,game,null,payload,'Reviewed sources',0.8,'Initial metadata');
+  if (select storyline from catalog.metadata_localizations where revision_id=first and language='en') <> '  '||repeat('T',25000)||E'\n  ' then raise exception 'Storyline changed'; end if;
   if public.published_game_metadata(game) is not null then raise exception 'Draft metadata exposed';end if;
   if not exists(select 1 from catalog.game_localizations where game_id=game and title='Original fixture title' and moderation_status='in_review') then raise exception 'Saving draft changed searchable title';end if;
   if (select release_date from catalog.metadata_releases where revision_id=first)<>'2026' then raise exception 'Year precision lost';end if;
@@ -35,8 +37,11 @@ begin
   result:=public.published_game_metadata(game);
   if result->>'revisionId'<>first::text then raise exception 'Approved metadata not exposed';end if;
   if result::text like '%Reviewed sources%' or result::text like '%Verified all evidence%' then raise exception 'Private evidence exposed';end if;
+  if public.published_game_metadata(game)->'data'->'localizations'->0->>'storyline' <> '  '||repeat('T',25000)||E'\n  ' then raise exception 'Published storyline changed'; end if;
+  payload:=jsonb_set(payload,'{localizations,0}',(payload->'localizations'->0)-'storyline');
   payload:=jsonb_set(payload,'{localizations,0,title}','"Pending replacement"');
   second:=public.save_game_metadata(actor,session,game,first,payload,'New evidence',0.9,'Pending change');
+  if (select storyline from catalog.metadata_localizations where revision_id=second and language='en') <> '  '||repeat('T',25000)||E'\n  ' then raise exception 'Omitted storyline lost'; end if;
   if public.published_game_metadata(game)->>'revisionId'<>first::text then raise exception 'Pending revision replaced public revision';end if;
   if public.batch_published_metadata(array[game,game]) is distinct from
     jsonb_build_object(game::text, public.published_game_metadata(game) - 'terms') then raise exception 'Batch published revision mismatch'; end if;

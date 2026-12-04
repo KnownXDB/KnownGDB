@@ -104,3 +104,9 @@ incremental editing require a separate design if real catalogs exceed that bound
 Vocabulary rename/merge tooling and a browser for historical metadata revisions
 remain future work. Historical revisions are retained in the database and audit;
 the initial editor displays the latest revision only.
+
+Localized metadata revisions may include an independent optional `storyline`.
+Omission retains the previous storyline for the same language; an explicit null
+clears it. The text has no field-specific length limit. Pending stories remain
+private until the metadata revision is approved, and approval does not publish
+the game. Older clients that omit the field do not erase it.

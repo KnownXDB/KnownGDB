@@ -532,6 +532,19 @@ export function GameMetadataEditor({
                         />
                       </label>
                       <label>
+                        Storyline {i + 1}
+                        <textarea
+                          aria-label={`Storyline ${i + 1}`}
+                          rows={5}
+                          value={l.storyline ?? ""}
+                          onChange={(e) =>
+                            edit((d) => {
+                              d.localizations[i].storyline = e.target.value;
+                            })
+                          }
+                        />
+                      </label>
+                      <label>
                         Aliases {i + 1} — one per line
                         <textarea
                           aria-label={`Aliases ${i + 1} — one per line`}

@@ -58,6 +58,12 @@ export const PublishedGameMetadata = memo(function PublishedGameMetadata({
       {localized?.description ? (
         <p style={{ whiteSpace: "pre-wrap" }}>{localized.description}</p>
       ) : null}
+      {localized?.storyline ? (
+        <section aria-label="Storyline">
+          <h3>Storyline</h3>
+          <p style={{ whiteSpace: "pre-wrap" }}>{localized.storyline}</p>
+        </section>
+      ) : null}
       <dl>
         <dt>Type</dt>
         <dd>{data.data.gameType.replaceAll("_", " ")}</dd>
