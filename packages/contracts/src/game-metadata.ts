@@ -37,6 +37,7 @@ export interface GameMetadata {
     title: string;
     summary: string;
     description: string;
+    storyline?: string | null;
     aliases: string[];
   }[];
   credits: {

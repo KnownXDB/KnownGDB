@@ -462,6 +462,7 @@ test("intake field comparison only reads published metadata for verified identit
           title: "Name",
           summary: "Summary",
           description: "Old",
+          storyline: "Original story",
         },
       ],
     },
@@ -540,8 +541,17 @@ test("intake field comparison only reads published metadata for verified identit
                   "00000000-0000-4000-8000-000000000013",
                 ],
                 localizations: [
-                  { language: "en", title: "Name", description: "New" },
-                  { language: "es", summary: `  ${"Resumen".repeat(100)}  ` },
+                  {
+                    language: "en",
+                    title: "Name",
+                    description: "New",
+                    storyline: "  New story\n  ",
+                  },
+                  {
+                    language: "es",
+                    summary: `  ${"Resumen".repeat(100)}  `,
+                    storyline: null,
+                  },
                 ],
               },
             },
@@ -574,11 +584,25 @@ test("intake field comparison only reads published metadata for verified identit
         changed: true,
       },
       {
+        language: "en",
+        field: "storyline",
+        current: "Original story",
+        proposed: "  New story\n  ",
+        changed: true,
+      },
+      {
         language: "es",
         field: "summary",
         current: null,
         proposed: `  ${"Resumen".repeat(100)}  `,
         changed: true,
+      },
+      {
+        language: "es",
+        field: "storyline",
+        current: null,
+        proposed: null,
+        changed: false,
       },
     ]);
     assert.deepEqual(

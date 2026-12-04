@@ -50,3 +50,6 @@ A credential may explicitly include `catalog:write` alongside existing scopes.
 This permission has no write endpoint yet and does not alter existing credentials.
 Credential issuance requires a Super Admin, and revocation and the shared quota
 continue to apply. This foundation does not enable catalog publication.
+
+Localized preview proposals can also compare `storyline` independently from
+summary and description. Omitted fields do not remove existing text.

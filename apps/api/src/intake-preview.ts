@@ -17,6 +17,7 @@ type LocalizedProposal = {
   title?: string;
   summary?: string;
   description?: string;
+  storyline?: string | null;
 };
 const uuid =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -113,7 +114,13 @@ export async function previewIntake(request: Request, env: ApiEnvironment) {
           if (
             keys.some(
               (key) =>
-                !["language", "title", "summary", "description"].includes(key),
+                ![
+                  "language",
+                  "title",
+                  "summary",
+                  "description",
+                  "storyline",
+                ].includes(key),
             ) ||
             keys.length < 2 ||
             typeof row.language !== "string" ||
@@ -137,7 +144,9 @@ export async function previewIntake(request: Request, env: ApiEnvironment) {
             ["title", 300],
             ["summary", Infinity],
             ["description", Infinity],
-          ] as const)
+            ["storyline", Infinity],
+          ] as const) {
+            if (field === "storyline" && row[field] === null) continue;
             if (
               field in row &&
               (typeof row[field] !== "string" ||
@@ -150,6 +159,7 @@ export async function previewIntake(request: Request, env: ApiEnvironment) {
                 (field === "title" && !row[field].trim()))
             )
               return reply({ error: "Invalid localized text." }, 400);
+          }
         }
       }
       if ("credits" in candidate) {
@@ -305,17 +315,20 @@ export async function previewIntake(request: Request, env: ApiEnvironment) {
           const rows = existing.localizations as Record<string, unknown>[];
           const localizedFields = proposal.localizations.flatMap((row) => {
             const found = rows.find((value) => value.language === row.language);
-            return (["title", "summary", "description"] as const)
+            return (["title", "summary", "description", "storyline"] as const)
               .filter((field) => row[field] !== undefined)
-              .map((field) => ({
-                language: row.language,
-                field,
-                current: found?.[field] ?? null,
-                proposed: field === "title" ? row[field]!.trim() : row[field]!,
-                changed:
-                  found?.[field] !==
-                  (field === "title" ? row[field]!.trim() : row[field]!),
-              }));
+              .map((field) => {
+                const current = found?.[field] ?? null;
+                const proposed =
+                  field === "title" ? row[field]!.trim() : row[field]!;
+                return {
+                  language: row.language,
+                  field,
+                  current,
+                  proposed,
+                  changed: current !== proposed,
+                };
+              });
           });
           (comparison as { localizedFields?: unknown }).localizedFields =
             localizedFields;

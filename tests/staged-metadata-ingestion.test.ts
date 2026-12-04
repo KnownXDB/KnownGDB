@@ -18,6 +18,7 @@ test("staged metadata is verified and saved without truncating long Unicode text
         title: "Fixture",
         summary: text,
         description: text,
+        storyline: text,
         aliases: [],
       },
     ],
@@ -88,6 +89,7 @@ test("staged metadata is verified and saved without truncating long Unicode text
     assert.equal((await handleRequest(request(), env)).status, 201);
     assert.equal((saved as any).p_data.localizations[0].summary, text);
     assert.equal((saved as any).p_data.localizations[0].description, text);
+    assert.equal((saved as any).p_data.localizations[0].storyline, text);
     assert.equal(saves, 1);
     staged = { ...transfer, sha256: "0".repeat(64) };
     assert.equal((await handleRequest(request(), env)).status, 503);

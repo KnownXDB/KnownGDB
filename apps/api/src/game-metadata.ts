@@ -17,12 +17,16 @@ const bad = () => {
     "Invalid metadata. Check required fields, dates, references and duplicate rows.",
   );
 };
-const object = (v: unknown, keys: string[]): Record<string, unknown> => {
+const object = (
+  v: unknown,
+  keys: string[],
+  optional: string[] = [],
+): Record<string, unknown> => {
   if (
     !v ||
     Array.isArray(v) ||
     typeof v !== "object" ||
-    Object.keys(v).some((k) => !keys.includes(k)) ||
+    Object.keys(v).some((k) => !keys.includes(k) && !optional.includes(k)) ||
     keys.some((k) => !(k in v))
   )
     bad();
@@ -102,13 +106,11 @@ export function validateMetadata(value: unknown): GameMetadata {
     "classifications",
   ]);
   const localizations = list(d.localizations, 8).map((v) => {
-    const l = object(v, [
-      "language",
-      "title",
-      "summary",
-      "description",
-      "aliases",
-    ]);
+    const l = object(
+      v,
+      ["language", "title", "summary", "description", "aliases"],
+      ["storyline"],
+    );
     const aliases = list(l.aliases, 20).map((a) => text(a, 300, true));
     unique(aliases.map((a) => a.toLowerCase()));
     return {
@@ -116,6 +118,9 @@ export function validateMetadata(value: unknown): GameMetadata {
       title: text(l.title, 300, true),
       summary: longText(l.summary),
       description: longText(l.description),
+      ...("storyline" in l
+        ? { storyline: l.storyline === null ? null : longText(l.storyline) }
+        : {}),
       aliases,
     };
   });

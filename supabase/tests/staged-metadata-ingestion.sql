@@ -8,7 +8,7 @@ begin
  perform public.create_catalog_scoped_credential(actor,session,'Other',repeat('b',64),'kgsvc_abc1234',null,'Fixture',false,true);
  perform public.create_catalog_scoped_credential(actor,session,'No text',repeat('c',64),'kgsvc_abc1234',null,'Fixture',false,false);
  perform public.create_text_transfer_credential(actor,session,'Text only',repeat('d',64),'kgsvc_abc1234',null,'Fixture');
- data:=jsonb_build_object('primaryLanguage','en','originalTitle','Fixture','gameType','game','localizations',jsonb_build_array(jsonb_build_object('language','en','title','Fixture','summary',long_text,'description',long_text,'aliases','[]'::jsonb)),'credits','[]'::jsonb,'releases','[]'::jsonb,'languages','[]'::jsonb,'classifications','[]'::jsonb)::text;
+ data:=jsonb_build_object('primaryLanguage','en','originalTitle','Fixture','gameType','game','localizations',jsonb_build_array(jsonb_build_object('language','en','title','Fixture','summary',long_text,'description',long_text,'storyline',long_text,'aliases','[]'::jsonb)),'credits','[]'::jsonb,'releases','[]'::jsonb,'languages','[]'::jsonb,'classifications','[]'::jsonb)::text;
  bytes:=convert_to(data,'UTF8');
  result:=public.stage_text_transfer(repeat('a',64),'create',null,'00000000-0000-4000-8000-0000000000a2',octet_length(bytes),encode(sha256(bytes),'hex'),null,null,null);
  transfer:=(result->>'id')::uuid;
@@ -24,6 +24,7 @@ begin
  revision:=(public.integration_save_metadata(repeat('a',64),'00000000-0000-4000-8000-0000000000a4',game,null,(result->>'content')::jsonb,'Fixture source',0.8,'Fixture')->>'revisionId')::uuid;
  assert (select summary from catalog.metadata_localizations where revision_id=revision)=long_text;
  assert (select description from catalog.metadata_localizations where revision_id=revision)=long_text;
+ assert (select storyline from catalog.metadata_localizations where revision_id=revision)=long_text;
  assert public.integration_read_metadata_transfer(repeat('b',64),transfer)->>'status'='unavailable';
  assert public.integration_read_metadata_transfer(repeat('c',64),transfer)->>'status'='denied';
  assert public.integration_read_metadata_transfer(repeat('d',64),transfer)->>'status'='denied';
