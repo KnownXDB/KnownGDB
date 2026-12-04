@@ -1,4 +1,5 @@
 import { integrationMetadataRevision } from "./integration-metadata-revision.ts";
+import { integrationMetadataRead } from "./integration-metadata-read.ts";
 import { integrationGameDraft } from "./integration-game-draft.ts";
 import { textTransferRequest } from "./text-transfer.ts";
 import { termIdentityRequest } from "./term-identities.ts";
@@ -148,6 +149,10 @@ async function routeRequest(
     return textTransferRequest(request, env);
   if (url.pathname === "/api/v1/integrations/metadata/revisions")
     return integrationMetadataRevision(request, env);
+  const integrationMetadata =
+    /^\/api\/v1\/integrations\/games\/([^/]+)\/metadata$/.exec(url.pathname);
+  if (integrationMetadata)
+    return integrationMetadataRead(request, env, integrationMetadata[1]);
   if (url.pathname === "/api/v1/integrations/games/drafts")
     return integrationGameDraft(request, env);
   if (url.pathname === "/api/v1/integrations/intake/preview")

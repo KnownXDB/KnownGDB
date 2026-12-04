@@ -2,6 +2,14 @@
 
 Status: implemented locally; hosted migration and acceptance pending.
 
+`GET /api/v1/integrations/games/{gameId}/metadata` requires a `catalog:write`
+credential and returns the latest complete revision, approved revision ID and
+the existing baseline. The database rechecks the credential, expiration and its
+active Super Admin owner. Responses are private and not cached. Missing games
+return 404; callers must not treat an absent revision as evidence that baseline
+localizations are absent. Read and write are separate operations: the returned
+revision ID must be passed as `expectedRevisionId` so concurrent edits conflict.
+
 `POST /api/v1/integrations/metadata/revisions` accepts an explicitly authorized
 `catalog:write` credential and a complete metadata document for a canonical
 `gameId`. The body contains `clientId`, `gameId`, `expectedRevisionId` (or null),

@@ -73,7 +73,7 @@ const migrationFiles = fs
   .readdirSync("supabase/migrations")
   .filter((name) => name.endsWith(".sql"))
   .sort();
-assert.equal(migrationFiles.length, 41);
+assert.equal(migrationFiles.length, 42);
 const sql = migrationFiles.map((file) =>
   fs.readFileSync(path.join("supabase/migrations", file), "utf8"),
 );
@@ -250,8 +250,54 @@ try {
     ).rows[0].n,
     1,
   );
+  const readMetadata =
+    "select public.integration_read_game_metadata($1,$2) as result";
+  const read = (await race.query(readMetadata, ["a".repeat(64), raceGame]))
+    .rows[0].result;
+  assert.equal(read.status, "ok");
+  assert.deepEqual(read.revision.data.localizations, [
+    { ...metadataData.localizations[0], storyline: null },
+  ]);
+  assert.equal(
+    (await race.query(readMetadata, ["c".repeat(64), raceGame])).rows[0].result
+      .status,
+    "denied",
+  );
+  assert.equal(
+    (
+      await race.query(readMetadata, [
+        "a".repeat(64),
+        "00000000-0000-4000-8000-000000000099",
+      ])
+    ).rows[0].result.status,
+    "not_found",
+  );
   await race.query("reset role");
   await racePeer.query("reset role");
+  await race.query(
+    "update catalog.integration_credentials set revoked_at=now() where key_hash=repeat('a',64)",
+  );
+  await race.query("set role service_role");
+  assert.equal(
+    (await race.query(readMetadata, ["a".repeat(64), raceGame])).rows[0].result
+      .status,
+    "denied",
+  );
+  await race.query("reset role");
+  await race.query("update catalog.admin_members set active=false");
+  await race.query("set role service_role");
+  assert.equal(
+    (await race.query(readMetadata, ["b".repeat(64), raceGame])).rows[0].result
+      .status,
+    "denied",
+  );
+  await race.query("reset role");
+  await race.query("set role anon");
+  await assert.rejects(
+    () => race.query(readMetadata, ["b".repeat(64), raceGame]),
+    (error) => error.code === "42501",
+  );
+  await race.query("reset role");
   await fresh.query("begin");
   try {
     await fresh.query(
