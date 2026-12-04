@@ -16,7 +16,11 @@ export const GameCard = memo(function GameCard({
   const failed = failedVersion === artwork;
   const loaded = loadedVersion === artwork;
   return (
-    <a href={`/games/${game.id}/${game.language}`} className="catalog-card">
+    <a
+      href={`/games/${game.id}/${game.language}`}
+      className="catalog-card"
+      aria-label={game.title}
+    >
       <div className="catalog-card-art">
         {artwork && !failed ? (
           <img
@@ -38,7 +42,9 @@ export const GameCard = memo(function GameCard({
           </span>
         )}
       </div>
-      <div className="catalog-card-info">
+      <div
+        className={`catalog-card-info${!artwork || failed ? " is-visible" : ""}`}
+      >
         <strong>{game.title}</strong>
         <span>
           {(game.itemType ?? "game").replaceAll("_", " ")} ·{" "}

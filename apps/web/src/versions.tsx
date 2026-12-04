@@ -118,7 +118,8 @@ export const PublishedVersions = memo(function PublishedVersions({
     { id: "capsule", label: "Capsules", roles: ["capsule"] },
     { id: "hero", label: "Heroes", roles: ["hero", "header"] },
     { id: "logo", label: "Logos", roles: ["logo"] },
-    { id: "icon", label: "Icons", roles: ["icon", "client_icon"] },
+    { id: "icon", label: "Icons", roles: ["icon"] },
+    { id: "client_icon", label: "Client icons", roles: ["client_icon"] },
     {
       id: "other",
       label: "More",
@@ -220,12 +221,22 @@ export const PublishedVersions = memo(function PublishedVersions({
         label={`Published artwork for ${title}`}
         className="artwork-gallery"
         layout="grid"
-        minItemWidthToken="--sys-layout-artwork-card-min"
-        mobileMinItemWidthToken="--sys-layout-artwork-card-min"
+        minItemWidthToken={
+          category === "hero"
+            ? "--sys-layout-artwork-wide-min"
+            : "--sys-layout-artwork-card-min"
+        }
+        mobileMinItemWidthToken={
+          category === "hero"
+            ? "--sys-layout-artwork-wide-mobile"
+            : "--sys-layout-artwork-card-min"
+        }
         estimateRowSizeToken="--sys-virtual-artwork-row-estimate"
         gapToken="--sys-virtual-artwork-gap"
         renderItem={(version) => (
-          <article className="artwork-gallery-item">
+          <article
+            className={`artwork-gallery-item artwork-role-${version.role.replaceAll("_", "-")}`}
+          >
             <AssetFile
               versionId={version.id}
               label={version.role.replaceAll("_", " ")}

@@ -36,7 +36,7 @@
   width: 100%;
   height: 100%;
   inset: 0;
-  object-fit: cover;
+  object-fit: contain;
 }
 .game-gallery-hero::after {
   content: "";
@@ -151,12 +151,25 @@
   order: 0;
   display: block;
   width: 100%;
-  height: var(--size-220);
+  height: auto;
+  aspect-ratio: var(--sys-artwork-ratio-icon);
   border: 0;
   border-radius: 0;
   margin: 0;
   background: var(--palette-121520);
   object-fit: contain;
+}
+.game-gallery .artwork-role-capsule .asset-preview {
+  aspect-ratio: var(--sys-artwork-ratio-capsule);
+}
+.game-gallery .artwork-role-hero .asset-preview {
+  aspect-ratio: var(--sys-artwork-ratio-hero);
+}
+.game-gallery .artwork-role-header .asset-preview {
+  aspect-ratio: var(--sys-artwork-ratio-header);
+}
+.game-gallery .artwork-role-logo .asset-preview {
+  aspect-ratio: var(--sys-artwork-ratio-logo);
 }
 .game-gallery .asset-file-actions {
   position: absolute;
@@ -252,9 +265,6 @@
   .game-gallery .artwork-gallery {
     grid-template-columns: repeat(auto-fill, minmax(var(--size-145), 1fr));
     gap: var(--space-12);
-  }
-  .game-gallery .asset-preview {
-    height: var(--size-180);
   }
   .artwork-card-title {
     align-items: start;
