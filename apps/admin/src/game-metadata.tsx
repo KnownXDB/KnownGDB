@@ -86,8 +86,7 @@ export function GameMetadataEditor({
     [terms, setTerms] = useState<CatalogTerm[]>([]);
   const [source, setSource] = useState(""),
     [confidence, setConfidence] = useState(0),
-    [reason, setReason] = useState(""),
-    [approvalReason, setApprovalReason] = useState("");
+    [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false),
     [dirty, setDirty] = useState(false),
     [message, setMessage] = useState(""),
@@ -102,7 +101,6 @@ export function GameMetadataEditor({
     const controller = new AbortController();
     setPage(null);
     setDraft(null);
-    setMessage("");
     Promise.all([
       json(endpoint, { signal: controller.signal }),
       json("/api/v1/admin/metadata-terms", { signal: controller.signal }),
@@ -115,7 +113,6 @@ export function GameMetadataEditor({
         setSource(p.revision?.source ?? p.baseline?.source ?? "");
         setConfidence(p.revision?.confidence ?? 0);
         setReason("");
-        setApprovalReason("");
         setDirty(false);
       })
       .catch((e) => {
@@ -135,6 +132,11 @@ export function GameMetadataEditor({
   async function save(event: FormEvent) {
     event.preventDefault();
     if (busy || !draft) return;
+    const submitter = (event.nativeEvent as SubmitEvent).submitter;
+    const apply =
+      role === "super_admin" &&
+      submitter instanceof HTMLButtonElement &&
+      submitter.value === "apply";
     const invalid = (event.currentTarget as HTMLFormElement).querySelector<
       HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
     >("input:invalid, select:invalid, textarea:invalid");
@@ -155,49 +157,64 @@ export function GameMetadataEditor({
     }
     setBusy(true);
     setMessage("");
+    let saved = false;
     try {
-      await json(
-        endpoint,
-        post({
-          expectedRevisionId: page?.revision?.id ?? null,
-          data: {
-            ...draft,
-            localizations: draft.localizations.map((l) => ({
-              ...l,
-              aliases: l.aliases.map((a) => a.trim()).filter(Boolean),
-            })),
-          },
-          source,
-          confidence,
-          reason:
-            reason.trim() ||
-            (role === "super_admin"
-              ? "No reason provided by Super Admin."
-              : reason),
-        }),
-      );
+      let revisionId =
+        page?.revision?.status === "pending" && !dirty
+          ? page.revision.id
+          : null;
+      if (!apply || !revisionId) {
+        const result = await json(
+          endpoint,
+          post({
+            expectedRevisionId: page?.revision?.id ?? null,
+            data: {
+              ...draft,
+              localizations: draft.localizations.map((l) => ({
+                ...l,
+                aliases: l.aliases.map((a) => a.trim()).filter(Boolean),
+              })),
+            },
+            source:
+              source.trim() ||
+              (role === "super_admin"
+                ? "Source not provided by Super Admin."
+                : source),
+            confidence,
+            reason:
+              reason.trim() ||
+              (role === "super_admin"
+                ? "No reason provided by Super Admin."
+                : reason),
+          }),
+        );
+        revisionId = result.revisionId;
+        saved = true;
+        setDirty(false);
+      }
+      if (apply) {
+        await json(
+          `${endpoint}/approval`,
+          post({
+            expectedRevisionId: revisionId,
+            reason: reason.trim() || "No reason provided by Super Admin.",
+          }),
+        );
+      }
+      setMessage(apply ? "Changes applied." : "Revision saved for review.");
       setRefresh((v) => v + 1);
       onChanged();
     } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Save failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function approve(event: FormEvent) {
-    event.preventDefault();
-    if (busy || dirty || !page?.revision) return;
-    setBusy(true);
-    setMessage("");
-    try {
-      await json(
-        `${endpoint}/approval`,
-        post({ expectedRevisionId: page.revision.id, reason: approvalReason }),
+      const detail = e instanceof Error ? e.message : "Request failed.";
+      setMessage(
+        apply && (saved || (!dirty && page?.revision?.status === "pending"))
+          ? `Revision saved, but not applied. ${detail}`
+          : detail,
       );
-      setRefresh((v) => v + 1);
-      onChanged();
-    } catch (e) {
-      setMessage(e instanceof Error ? e.message : "Approval failed.");
+      if (saved) {
+        setRefresh((v) => v + 1);
+        onChanged();
+      }
     } finally {
       setBusy(false);
     }
@@ -305,9 +322,10 @@ export function GameMetadataEditor({
       </nav>
       <Disclosure className="editor-help" title="About revisions and approval">
         <p>
-          Save a pending revision, then review and approve it separately.
-          Existing public metadata remains unchanged until approval. Approval
-          does not publish the game or its images.
+          {role === "super_admin"
+            ? "Apply changes to save and approve the metadata, or save a revision for later review."
+            : "Save a revision for a Super Admin to review and approve."}{" "}
+          Applying metadata does not publish the game or its images.
         </p>
       </Disclosure>
       <p role="status" aria-live="polite">
@@ -925,10 +943,11 @@ export function GameMetadataEditor({
                   contact information.
                 </p>
                 <label>
-                  Metadata source evidence
+                  Metadata source evidence{" "}
+                  {role === "super_admin" ? "(optional)" : ""}
                   <textarea
                     aria-label="Metadata source evidence"
-                    required
+                    required={role !== "super_admin"}
                     maxLength={2000}
                     value={source}
                     onChange={(e) => {
@@ -971,42 +990,27 @@ export function GameMetadataEditor({
                   ? "Unsaved changes"
                   : (page.revision?.status ?? "New revision")}
               </span>
-              <button disabled={busy}>Save pending revision</button>
+              {role === "super_admin" && (
+                <button
+                  type="submit"
+                  value="apply"
+                  disabled={
+                    busy || (!dirty && page.revision?.status === "approved")
+                  }
+                >
+                  {busy ? "Working…" : "Apply changes"}
+                </button>
+              )}
               <button
-                type="button"
-                className="secondary"
-                onClick={() => setSection("review")}
+                type="submit"
+                value="save"
+                className={role === "super_admin" ? "secondary" : undefined}
+                disabled={busy}
               >
-                Review saved revision
+                Save for review
               </button>
             </div>
           </form>
-          {role === "super_admin" && page.revision?.status === "pending" ? (
-            <form
-              className="publication-form surface"
-              hidden={section !== "review"}
-              onSubmit={(e) => void approve(e)}
-            >
-              <label>
-                Metadata approval reason
-                <textarea
-                  aria-label="Metadata approval reason"
-                  required
-                  maxLength={2000}
-                  disabled={busy || dirty}
-                  value={approvalReason}
-                  onChange={(e) => setApprovalReason(e.target.value)}
-                />
-              </label>
-              <button disabled={busy || dirty}>Approve saved metadata</button>
-              {dirty ? (
-                <p>
-                  Save or discard unsaved changes before reviewing the saved
-                  revision.
-                </p>
-              ) : null}
-            </form>
-          ) : null}
         </>
       ) : null}
     </section>
