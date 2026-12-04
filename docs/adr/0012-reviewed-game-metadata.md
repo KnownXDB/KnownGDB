@@ -57,10 +57,16 @@ outside this slice; see the [metadata inventory](../GAME-METADATA.md).
 
 The editor is opened by **Manage games → Edit metadata**. Keep draft intake short.
 Load existing localizations when creating the first revision rather than dropping
-translations. Show an explicit revision and review state. Unsaved changes disable
-approval; successful saves reload the stored representation. The public game
-expansion displays approved descriptions, credits, releases, language support and
-classification beside its existing asset-version history.
+translations. Show an explicit revision and review state. Super Admins can apply
+changes in one action: the editor saves a revision, then approves the returned
+revision ID. A saved pending revision can also be applied directly. If approval
+fails after saving, the editor reports the pending state and allows retry without
+saving a duplicate. Saving for review remains available separately. Super Admin
+source and reason fields are optional; absent values are explicitly recorded as
+not provided. Moderators retain the required evidence and change reason, and
+cannot approve metadata. Successful operations reload the stored representation.
+The public game expansion displays approved descriptions, credits, releases,
+language support and classification beside its existing asset-version history.
 
 Metadata save requests receive a 1 MiB streamed JSON bound, including the
 local Node adapter. Other JSON request limits remain 4 KiB and image upload limits
