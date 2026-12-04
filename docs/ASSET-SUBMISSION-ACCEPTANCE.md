@@ -29,7 +29,11 @@ ID and storage key, the same checksum, verified storage and submitted/private
 status. Revision 1 remained approved and published. The hosted anonymous thumbnail
 route returned 404 for revision 2. This is a private acceptance record using the
 same file, not a newly sourced artwork or a language/season variation. Retry and
-download verification for the second version remain pending.
+real contributor/moderator role checks remain pending. The authenticated admin
+download of revision 2 matched the supplied JPEG by SHA-256. A read-only query
+found one completed reservation for revision 2, with matching version ID, owner
+and storage key; the version remained submitted and private. This confirms the
+normal upload completed once, but does not demonstrate retry behavior.
 
 ## Preparation
 
