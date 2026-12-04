@@ -18,9 +18,7 @@ check confirmed the expected game, revision 1, the same checksum, verified stora
 approved and published states, source and rights references, and one matching upload
 reservation with the same uploader and object key. The version has submission,
 review and publication events with actors and reasons. This observation does not
-establish distribution rights, retry behavior, verify contributor/moderator role
-boundaries against real accounts, or
-complete the independent database and checksum checks listed below.
+establish distribution rights or complete all checks listed below.
 
 The maintainer authorized continuation of the revision acceptance using the same
 original. A second version was submitted privately through the administrative
@@ -28,12 +26,28 @@ interface. A read-only database check confirmed revision 2 has a distinct versio
 ID and storage key, the same checksum, verified storage and submitted/private
 status. Revision 1 remained approved and published. The hosted anonymous thumbnail
 route returned 404 for revision 2. This is a private acceptance record using the
-same file, not a newly sourced artwork or a language/season variation. Retry and
-real contributor/moderator role checks remain pending. The authenticated admin
+same file, not a newly sourced artwork or a language/season variation. The authenticated admin
 download of revision 2 matched the supplied JPEG by SHA-256. A read-only query
 found one completed reservation for revision 2, with matching version ID, owner
 and storage key; the version remained submitted and private. This confirms the
-normal upload completed once, but does not demonstrate retry behavior.
+normal upload completed once.
+
+The maintainer authorized separate test accounts. A confirmed contributor account
+saved a public test profile, was denied administrative history and could not
+reserve Official or KnownGDB credit (HTTP 403). A moderator account was denied
+publication (HTTP 403), then moved the private second revision to review and
+approved it privately. The database recorded the moderator and both review
+events; anonymous thumbnail access still returned 404.
+
+The contributor reserved one private Personal submission using the supplied
+original. Sending the same bytes twice to the same reservation returned HTTP 200
+with matching responses. Read-only checks found one reservation, one version and
+one submission event, with verified storage and matching contributor ownership and
+public credit. This checks repeated completion against the real services; it does
+not simulate a network interruption or validate a different language or season.
+Anonymous access to the contributor's private thumbnail returned HTTP 404.
+The test accounts and their private acceptance records remain present. Credentials
+are stored only in an ignored local file; the moderator membership remains active.
 
 ## Preparation
 
