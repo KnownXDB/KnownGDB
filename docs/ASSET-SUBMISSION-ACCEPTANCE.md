@@ -1,10 +1,53 @@
 # Image submission acceptance
 
 The implementation is integrated in develop and its additive migration is applied
-on the hosted database. Real upload acceptance remains pending. Configure the
+on the hosted database. Real upload acceptance is partially verified. Configure the
 separate runtime credentials and use only a maintainer-authorized original for
 shared-service checks. Missing configuration returns an unavailable state and
 must not be bypassed.
+
+On 2026-12-03 the maintainer supplied a capsule for an existing published game.
+An authenticated administrator submitted it through the local interface connected
+to the shared services. The moderation queue showed the version as submitted,
+private and storage verified, and its preview rendered. The maintainer subsequently
+published it. The hosted catalog returned the version and its thumbnail and display
+routes returned WebP; see [delivery evidence](adr/0023-derived-image-delivery.md).
+The downloaded hosted original matched the supplied JPEG by SHA-256. A conditional
+thumbnail request using its ETag returned HTTP 304. A subsequent read-only database
+check confirmed the expected game, revision 1, the same checksum, verified storage,
+approved and published states, source and rights references, and one matching upload
+reservation with the same uploader and object key. The version has submission,
+review and publication events with actors and reasons. This observation does not
+establish distribution rights or complete all checks listed below.
+
+The maintainer authorized continuation of the revision acceptance using the same
+original. A second version was submitted privately through the administrative
+interface. A read-only database check confirmed revision 2 has a distinct version
+ID and storage key, the same checksum, verified storage and submitted/private
+status. Revision 1 remained approved and published. The hosted anonymous thumbnail
+route returned 404 for revision 2. This is a private acceptance record using the
+same file, not a newly sourced artwork or a language/season variation. The authenticated admin
+download of revision 2 matched the supplied JPEG by SHA-256. A read-only query
+found one completed reservation for revision 2, with matching version ID, owner
+and storage key; the version remained submitted and private. This confirms the
+normal upload completed once.
+
+The maintainer authorized separate test accounts. A confirmed contributor account
+saved a public test profile, was denied administrative history and could not
+reserve Official or KnownGDB credit (HTTP 403). A moderator account was denied
+publication (HTTP 403), then moved the private second revision to review and
+approved it privately. The database recorded the moderator and both review
+events; anonymous thumbnail access still returned 404.
+
+The contributor reserved one private Personal submission using the supplied
+original. Sending the same bytes twice to the same reservation returned HTTP 200
+with matching responses. Read-only checks found one reservation, one version and
+one submission event, with verified storage and matching contributor ownership and
+public credit. This checks repeated completion against the real services; it does
+not simulate a network interruption or validate a different language or season.
+Anonymous access to the contributor's private thumbnail returned HTTP 404.
+The test accounts and their private acceptance records remain present. Credentials
+are stored only in an ignored local file; the moderator membership remains active.
 
 ## Preparation
 

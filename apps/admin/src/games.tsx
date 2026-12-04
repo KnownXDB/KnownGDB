@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Disclosure } from "@knowngdb/ui/controls";
 export function GameCreation({
   onCreated,
 }: {
@@ -70,10 +71,12 @@ export function GameCreation({
                 Game source reference
                 <textarea name="source" required maxLength={1000} />
               </label>
-              <label>
-                Description
-                <textarea name="description" maxLength={1500} />
-              </label>
+              <Disclosure title="Add a description (optional)">
+                <label>
+                  Description
+                  <textarea name="description" />
+                </label>
+              </Disclosure>
             </fieldset>
             <button disabled={busy}>
               {busy ? "Creating…" : "Create draft"}

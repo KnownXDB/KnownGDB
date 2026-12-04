@@ -1,11 +1,13 @@
 import { runReviewWorkflow, type ReviewAction } from "./review-workflow";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { AssetFile } from "@knowngdb/ui/asset-file";
+import { Disclosure } from "@knowngdb/ui/controls";
 import type {
   AdminRole,
   VersionPage,
   VersionSummary,
 } from "@knowngdb/contracts";
+import { VirtualizedCollection } from "@knowngdb/ui/virtualized-collection";
 
 export function VersionAdministration({ role }: { role: AdminRole }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -81,8 +83,12 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
   ) {
     event.preventDefault();
     const form = event.currentTarget;
-    const reason = String(new FormData(form).get("reason") ?? "").trim();
-    if (!reason || pending) return;
+    const reason =
+      String(new FormData(form).get("reason") ?? "").trim() ||
+      (version.published
+        ? "Made private by administrator"
+        : "Published by administrator");
+    if (pending) return;
     setPending(version.id);
     setMessage("");
     try {
@@ -141,11 +147,22 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
     event.preventDefault();
     if (pending) return;
     const form = event.currentTarget;
-    const reason = String(new FormData(form).get("reason") ?? "").trim();
+    const suppliedReason = String(
+      new FormData(form).get("reason") ?? "",
+    ).trim();
     const action = (event.nativeEvent as SubmitEvent).submitter?.getAttribute(
       "value",
     );
-    if (!reason || !action) return;
+    if (!action) return;
+    if (!suppliedReason && (role !== "super_admin" || action === "reject")) {
+      setMessage("Open the review note and enter a reason for this action.");
+      return;
+    }
+    const reason =
+      suppliedReason ||
+      (action === "review"
+        ? "Review started by administrator"
+        : "Approved by administrator");
     setPending(version.id);
     setMessage("");
     let approved = version.moderation === "approved";
@@ -222,20 +239,28 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
       {!loading && !versions.length ? <p>No versions to display.</p> : null}
       <div className="moderation-workspace">
         <nav className="moderation-queue" aria-label="Asset queue">
-          {versions.map((v) => (
-            <button
-              type="button"
-              key={v.id}
-              aria-current={selectedId === v.id ? "true" : undefined}
-              onClick={() => setSelectedId(v.id)}
-            >
-              <strong>{gameNames[v.gameId] ?? "Catalog game"}</strong>
-              <span>
-                {v.role.replaceAll("_", " ")} · Revision {v.revision} ·{" "}
-                {v.moderation} · {v.published ? "Published" : "Private"}
-              </span>
-            </button>
-          ))}
+          <VirtualizedCollection
+            items={versions}
+            getKey={(version) => version.id}
+            label="Asset review queue"
+            className="moderation-queue-list"
+            estimateRowSizeToken="--sys-virtual-review-row-estimate"
+            gapToken="--sys-virtual-queue-gap"
+            renderItem={(v) => (
+              <button
+                type="button"
+                key={v.id}
+                aria-current={selectedId === v.id ? "true" : undefined}
+                onClick={() => setSelectedId(v.id)}
+              >
+                <strong>{gameNames[v.gameId] ?? "Catalog game"}</strong>
+                <span>
+                  {v.role.replaceAll("_", " ")} · Revision {v.revision} ·{" "}
+                  {v.moderation} · {v.published ? "Published" : "Private"}
+                </span>
+              </button>
+            )}
+          />
         </nav>
         <div>
           {!selectedId ? (
@@ -317,29 +342,10 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                     {!version.published &&
                     ["submitted", "in_review"].includes(version.moderation) ? (
                       <form
-                        className="publication-form"
+                        className="publication-form moderation-form"
                         onSubmit={(event) => void reviewVersion(event, version)}
                       >
-                        <label>
-                          Review reason
-                          <textarea
-                            name="reason"
-                            required
-                            maxLength={2000}
-                            disabled={Boolean(pending)}
-                          />
-                        </label>
                         <div className="review-actions">
-                          <button
-                            value="approve"
-                            disabled={
-                              Boolean(pending) ||
-                              loading ||
-                              !version.storageVerified
-                            }
-                          >
-                            Approve and keep private
-                          </button>
                           {role === "super_admin" &&
                           version.storageVerified &&
                           version.rightsVerified &&
@@ -355,6 +361,18 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                             </button>
                           ) : null}
                           <button
+                            className="secondary"
+                            value="approve"
+                            disabled={
+                              Boolean(pending) ||
+                              loading ||
+                              !version.storageVerified
+                            }
+                          >
+                            Approve and keep private
+                          </button>
+                          <button
+                            className="secondary"
                             value="reject"
                             disabled={Boolean(pending) || loading}
                           >
@@ -362,6 +380,7 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                           </button>
                           {version.moderation === "submitted" ? (
                             <button
+                              className="secondary"
                               value="review"
                               disabled={Boolean(pending) || loading}
                             >
@@ -369,6 +388,22 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                             </button>
                           ) : null}
                         </div>
+                        <Disclosure
+                          title={
+                            role === "super_admin"
+                              ? "Review note (required for rejection)"
+                              : "Review note (required)"
+                          }
+                        >
+                          <label>
+                            Review reason
+                            <textarea
+                              name="reason"
+                              maxLength={2000}
+                              disabled={Boolean(pending)}
+                            />
+                          </label>
+                        </Disclosure>
                       </form>
                     ) : null}
                     {role === "super_admin" &&
@@ -380,12 +415,11 @@ export function VersionAdministration({ role }: { role: AdminRole }) {
                         }
                       >
                         <label htmlFor={`reason-${version.id}`}>
-                          Reason for{" "}
+                          Optional note for{" "}
                           {version.published ? "making private" : "publication"}
                           <textarea
                             id={`reason-${version.id}`}
                             name="reason"
-                            required
                             maxLength={2000}
                             rows={2}
                             disabled={Boolean(pending)}

@@ -57,12 +57,18 @@ outside this slice; see the [metadata inventory](../GAME-METADATA.md).
 
 The editor is opened by **Manage games → Edit metadata**. Keep draft intake short.
 Load existing localizations when creating the first revision rather than dropping
-translations. Show an explicit revision and review state. Unsaved changes disable
-approval; successful saves reload the stored representation. The public game
-expansion displays approved descriptions, credits, releases, language support and
-classification beside its existing asset-version history.
+translations. Show an explicit revision and review state. Super Admins can apply
+changes in one action: the editor saves a revision, then approves the returned
+revision ID. A saved pending revision can also be applied directly. If approval
+fails after saving, the editor reports the pending state and allows retry without
+saving a duplicate. Saving for review remains available separately. Super Admin
+source and reason fields are optional; absent values are explicitly recorded as
+not provided. Moderators retain the required evidence and change reason, and
+cannot approve metadata. Successful operations reload the stored representation.
+The public game expansion displays approved descriptions, credits, releases,
+language support and classification beside its existing asset-version history.
 
-Only metadata save requests receive a 128 KiB streamed JSON bound, including the
+Metadata save requests receive a 1 MiB streamed JSON bound, including the
 local Node adapter. Other JSON request limits remain 4 KiB and image upload limits
 remain 4 MiB. UI and API enforce bounded rows and field lengths; database foreign
 keys enforce game/release and typed vocabulary relationships. External URLs are
@@ -93,7 +99,7 @@ acceptance. No real game publication or account impersonation is a test shortcut
 
 Revisions preserve corrections without copying R2 objects. Normalized records
 support future filtering while the API assembles a versioned document for editing.
-Full-document saves are simpler initially but bounded to 128 KiB; pagination and
+Full-document saves are simpler initially but bounded to 1 MiB; pagination and
 incremental editing require a separate design if real catalogs exceed that bound.
 Vocabulary rename/merge tooling and a browser for historical metadata revisions
 remain future work. Historical revisions are retained in the database and audit;

@@ -1,6 +1,6 @@
 # ADR 0023: Bounded derived image delivery
 
-Date: 2026-11-17. Status: implemented locally; hosted acceptance pending.
+Date: 2026-11-17. Status: implemented locally; hosted acceptance partially verified.
 
 ## Decision
 
@@ -25,21 +25,27 @@ Public derivatives use `private, max-age=300, must-revalidate` with an ETag.
 A browser can reuse a previously public image for at most five minutes without a
 server request, including after withdrawal; after expiry it must revalidate and
 an ineligible version returns 404. Administrator responses remain `private,
-no-store`. The catalog stores up to twelve public artwork references in session
-storage for five minutes, preloads them and refreshes them against the API. Cached
-references never grant access to private versions or change API authorization.
-The visible catalog and gallery refresh public metadata every minute and when a tab becomes
-visible; if the artwork lookup fails, cached references are removed from view.
-A background tab may not execute timers until it becomes visible again.
+no-store`. The public browse UI requests titles independently and then requests missing cover
+references in a batch keyed by game and localization. Successful lookups,
+including absent covers, are reusable in memory for five minutes. A failed
+lookup leaves the titles accessible. Expiration is checked on demand. The
+catalog and gallery do not poll or refresh on tab visibility changes. The
+thumbnail endpoint independently checks eligibility when reached.
 Originals retain their existing no-store behavior. This does not provide CDN edge
 caching, protect bytes already saved by a recipient, or eliminate database latency.
 
 The Netlify bundle keeps the native image processor external. Cross-platform npm
-installation requires optional platform dependencies. A hosted build and the
-native module in the deployed function still require independent acceptance.
+installation requires optional platform dependencies. The hosted image check below
+exercised the deployed native module for one JPEG; wider acceptance remains pending.
 
 ## Validation
 
 Local tests cover dimensions, format, cache hits, conditional responses, withdrawal,
 admin authentication and unchanged original delivery. Local browser verification
 must distinguish warm in-process results from cold starts and shared-cache behavior.
+
+On 2026-12-03, a published capsule returned HTTP 200 from the hosted thumbnail
+and display routes. Both returned WebP, an ETag and a private five-minute cache
+policy. The responses were 32,106 and 105,926 bytes respectively; the submitted
+JPEG was 248,023 bytes. This confirms delivery for that image, not hosted cache
+invalidation, withdrawal behavior or every supported image format.

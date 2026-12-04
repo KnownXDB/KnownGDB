@@ -1,5 +1,19 @@
+import { textTransferRequest } from "./text-transfer.ts";
+import { termIdentityRequest } from "./term-identities.ts";
+import { previewIntake } from "./intake-preview.ts";
+import { integrationCredentials } from "./integration-credentials.ts";
+import {
+  resolveIdentities,
+  gameIdentities,
+  isGameIdentitiesRoute,
+  recordGogIdentity,
+  recordIgdbIdentity,
+  reviewExternalIdentity,
+} from "./identity-resolution.ts";
 import { catalogArtwork } from "./catalog-artwork.ts";
+import { catalogCovers } from "./catalog-covers.ts";
 import { catalogHome } from "./catalog-home.ts";
+import { catalogSearch } from "./catalog-search.ts";
 import { catalogGame, isCatalogGameRoute } from "./catalog-game.ts";
 import { catalogFeaturedArtwork } from "./catalog-featured.ts";
 import { administrativeGames } from "./games.ts";
@@ -69,6 +83,7 @@ export async function handleRequest(
   if (
     (path === keyPath ||
       path === consumerPath ||
+      path.startsWith("/api/v1/integrations/") ||
       accountPaths.includes(path) ||
       path.startsWith("/api/v1/admin/") ||
       isSubmissionRoute(path)) &&
@@ -84,7 +99,14 @@ export async function handleRequest(
       "/api/v1/account/logout",
       "/api/v1/admin/session",
     ].includes(path) ||
+    path === "/api/v1/admin/integration-credentials" ||
+    path === "/api/v1/admin/term-identities" ||
     path === "/api/v1/admin/games" ||
+    path === "/api/v1/admin/identities/resolve" ||
+    isGameIdentitiesRoute(path) ||
+    path === "/api/v1/admin/identities/gog" ||
+    path === "/api/v1/admin/identities/igdb" ||
+    path === "/api/v1/admin/identities/review" ||
     path.startsWith("/api/v1/admin/store/") ||
     (isMetadataRoute(path) && path.startsWith("/api/v1/admin/")) ||
     isSubmissionRoute(path) ||
@@ -101,12 +123,31 @@ async function routeRequest(
   env: ApiEnvironment,
 ): Promise<Response> {
   const url = new URL(request.url);
+  if (url.pathname === "/api/v1/catalog/covers")
+    return catalogCovers(request, env);
   if (url.pathname === "/api/v1/catalog/artwork")
     return catalogArtwork(request, env);
   if (url.pathname === "/api/v1/catalog/home") return catalogHome(request, env);
+  if (url.pathname === "/api/v1/catalog/search")
+    return catalogSearch(request, env);
   if (isCatalogGameRoute(url.pathname)) return catalogGame(request, env);
   if (url.pathname === "/api/v1/catalog/featured-artwork")
     return catalogFeaturedArtwork(request, env);
+  if (
+    [
+      "/api/v1/admin/term-identities",
+      "/api/v1/integrations/term-identities/resolve",
+    ].includes(url.pathname)
+  )
+    return termIdentityRequest(request, env);
+  if (url.pathname === "/api/v1/admin/integration-credentials")
+    return integrationCredentials(request, env);
+  if (url.pathname === "/api/v1/integrations/text-transfer")
+    return textTransferRequest(request, env);
+  if (url.pathname === "/api/v1/integrations/intake/preview")
+    return previewIntake(request, env);
+  if (url.pathname === "/api/v1/integrations/identities/resolve")
+    return resolveIdentities(request, env);
   if (url.pathname === keyPath) return apiKeysRequest(request, env);
   if (url.pathname === consumerPath) {
     const denied = await verifyConsumerKey(request, env);
@@ -114,7 +155,16 @@ async function routeRequest(
     url.pathname = "/api/v1/games";
     return routeRequest(new Request(url, request), env);
   }
+  if (url.pathname === "/api/v1/admin/identities/review")
+    return reviewExternalIdentity(request, env);
+  if (url.pathname === "/api/v1/admin/identities/igdb")
+    return recordIgdbIdentity(request, env);
+  if (url.pathname === "/api/v1/admin/identities/gog")
+    return recordGogIdentity(request, env);
+  if (isGameIdentitiesRoute(url.pathname)) return gameIdentities(request, env);
   if (isMetadataRoute(url.pathname)) return metadataRequest(request, env);
+  if (url.pathname === "/api/v1/admin/identities/resolve")
+    return resolveIdentities(request, env);
   if (url.pathname === "/api/v1/admin/games")
     return administrativeGames(request, env);
   if (isSubmissionRoute(url.pathname)) return submissionRequest(request, env);

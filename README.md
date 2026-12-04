@@ -16,8 +16,8 @@ Local image previews and original downloads use verified private R2 reads throug
 the API; see [delivery boundaries](docs/adr/0010-verified-original-image-delivery.md)
 for formats, limits and acceptance scope. Hosted read-only delivery was accepted
 on 2026-10-21. Image submission/revision forms and explicit moderation are now
-implemented locally; their additive migration is applied and real-service acceptance remains
-pending. See [submission acceptance](docs/ASSET-SUBMISSION-ACCEPTANCE.md). Premium
+implemented locally; their additive migration is applied and real-service acceptance is
+partially verified. See [submission acceptance](docs/ASSET-SUBMISSION-ACCEPTANCE.md). Premium
 product interfaces and video transport remain planned. This is not the complete MVP.
 
 The existing Supabase database and private Cloudflare R2 bucket remain in place.
