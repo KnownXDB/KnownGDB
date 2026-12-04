@@ -73,7 +73,7 @@ const migrationFiles = fs
   .readdirSync("supabase/migrations")
   .filter((name) => name.endsWith(".sql"))
   .sort();
-assert.equal(migrationFiles.length, 39);
+assert.equal(migrationFiles.length, 40);
 const sql = migrationFiles.map((file) =>
   fs.readFileSync(path.join("supabase/migrations", file), "utf8"),
 );
@@ -283,6 +283,14 @@ try {
         "supabase/tests/integration-metadata-revisions.sql",
         "utf8",
       ),
+    );
+  } finally {
+    await fresh.query("rollback");
+  }
+  await fresh.query("begin");
+  try {
+    await fresh.query(
+      fs.readFileSync("supabase/tests/staged-metadata-ingestion.sql", "utf8"),
     );
   } finally {
     await fresh.query("rollback");

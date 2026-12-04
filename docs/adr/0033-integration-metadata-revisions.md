@@ -8,8 +8,13 @@ Status: implemented locally; hosted migration and acceptance pending.
 `data`, `source`, `confidence`, and `reason`. It validates the same metadata
 contract as administrative edits, rejects inputs that validation would normalize,
 and never truncates a field. Confidence with more than three decimal places is
-rejected instead of being rounded. Requests exceeding the 1 MiB transport bound
-are rejected intact; staged text transfers are not consumed by this operation.
+rejected instead of being rounded. Inline requests exceeding the 1 MiB transport bound are rejected intact. A
+request may instead provide `transferId` in place of `data`, referencing a
+completed UTF-8 transfer containing the entire metadata document as JSON. The
+same credential must hold both `intake:text` and `catalog:write` and own the
+transfer. The server rechecks size, SHA-256 and Unicode before parsing and
+validating the full document. The existing transfer limit is 64 MiB; larger
+documents remain on the client and are not truncated.
 
 The transaction rechecks the credential and active Super Admin owner, locks the
 game, and saves a pending revision only if the expected revision remains current.
@@ -19,7 +24,13 @@ the credential and actor. This is a complete document replacement: the caller
 must preserve all desired existing fields. It neither approves the revision nor
 publishes the game, identities or assets. Only service role may execute the RPC.
 
+Identical retries reuse the same metadata `clientId`; if a completed transfer
+expires, the client can stage the identical document again and retry. The transfer
+remains private and is not automatically deleted. Assembly and validation currently
+materialize the complete document in database and API memory, so large transfers
+have corresponding memory and bandwidth costs.
+
 Tests cover scoped access, exact long text, normalization rejection, retry and
-conflict handling, and concurrent requests against isolated PostgreSQL. HTTP tests
-use a simulated backend; staged long-text ingestion, full-stack and hosted
-acceptance remain pending.
+conflict handling, concurrent requests and staged integrity against isolated
+PostgreSQL. HTTP tests use a simulated backend; full-stack and hosted acceptance
+remain pending.
