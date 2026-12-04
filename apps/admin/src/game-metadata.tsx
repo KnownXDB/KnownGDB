@@ -903,37 +903,40 @@ export function GameMetadataEditor({
                 className="metadata-group"
               >
                 <h4>Classification</h4>
-                <p>Use Ctrl or Command to select multiple entries.</p>
+                <p>Select all classifications that apply.</p>
                 {(["genre", "theme", "perspective", "mode"] as const).map(
                   (kind) => (
-                    <label key={kind}>
-                      {kind}
-                      <Select
-                        aria-label={kind}
-                        multiple
-                        size={4}
-                        value={draft.classifications.filter(
-                          (id) => terms.find((t) => t.id === id)?.kind === kind,
-                        )}
-                        onChange={(e) => {
-                          const selected = Array.from(
-                            e.target.selectedOptions,
-                            (o) => o.value,
-                          );
-                          edit((d) => {
-                            d.classifications = [
-                              ...d.classifications.filter(
-                                (id) =>
-                                  terms.find((t) => t.id === id)?.kind !== kind,
-                              ),
-                              ...selected,
-                            ];
-                          });
-                        }}
-                      >
-                        {choices(kind)}
-                      </Select>
-                    </label>
+                    <fieldset key={kind} className="classification-options">
+                      <legend>{kind}</legend>
+                      {terms.filter((term) => term.kind === kind).length ===
+                        0 && <p>No terms available.</p>}
+                      {terms
+                        .filter((term) => term.kind === kind)
+                        .map((term) => (
+                          <label key={term.id}>
+                            <input
+                              type="checkbox"
+                              checked={draft.classifications.includes(term.id)}
+                              onChange={(event) => {
+                                const selected = event.currentTarget.checked;
+                                edit((d) => {
+                                  d.classifications = selected
+                                    ? [
+                                        ...new Set([
+                                          ...d.classifications,
+                                          term.id,
+                                        ]),
+                                      ]
+                                    : d.classifications.filter(
+                                        (id) => id !== term.id,
+                                      );
+                                });
+                              }}
+                            />
+                            {term.name}
+                          </label>
+                        ))}
+                    </fieldset>
                   ),
                 )}
               </div>
