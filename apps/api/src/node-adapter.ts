@@ -38,7 +38,8 @@ export function createApiServer(
                 )
               ? uploadLimit
               : incoming.method === "POST" &&
-                  (incoming.url === "/api/v1/admin/games" ||
+                  (incoming.url === "/api/v1/integrations/metadata/revisions" ||
+                    incoming.url === "/api/v1/admin/games" ||
                     /^\/api\/v1\/admin\/games\/[0-9a-f-]+\/metadata$/.test(
                       incoming.url ?? "",
                     ))
