@@ -28,7 +28,6 @@
 }
 .is-public .workspace-main {
   max-width: var(--size-1440);
-  padding-top: 0;
 }
 .is-public p,
 .is-public small,
@@ -109,6 +108,7 @@
 }
 .is-public .workspace-main.catalog-home {
   max-width: none;
+  padding-top: 0;
   padding-inline: 0;
 }
 @media (prefers-reduced-motion: reduce) {
