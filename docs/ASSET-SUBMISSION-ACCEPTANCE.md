@@ -18,9 +18,18 @@ check confirmed the expected game, revision 1, the same checksum, verified stora
 approved and published states, source and rights references, and one matching upload
 reservation with the same uploader and object key. The version has submission,
 review and publication events with actors and reasons. This observation does not
-establish distribution rights, cover revision or retry
-behavior, verify contributor/moderator role boundaries against real accounts, or
+establish distribution rights, retry behavior, verify contributor/moderator role
+boundaries against real accounts, or
 complete the independent database and checksum checks listed below.
+
+The maintainer authorized continuation of the revision acceptance using the same
+original. A second version was submitted privately through the administrative
+interface. A read-only database check confirmed revision 2 has a distinct version
+ID and storage key, the same checksum, verified storage and submitted/private
+status. Revision 1 remained approved and published. The hosted anonymous thumbnail
+route returned 404 for revision 2. This is a private acceptance record using the
+same file, not a newly sourced artwork or a language/season variation. Retry and
+download verification for the second version remain pending.
 
 ## Preparation
 
